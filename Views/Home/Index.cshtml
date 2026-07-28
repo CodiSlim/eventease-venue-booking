@@ -1,0 +1,174 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    // Cast ViewBag values safely with null fallback
+    var venueCount    = (int)(ViewBag.VenueCount   ?? 0);
+    var eventCount    = (int)(ViewBag.EventCount   ?? 0);
+    var bookingCount  = (int)(ViewBag.BookingCount ?? 0);
+    var recentBookings = (ViewBag.RecentBookings as IEnumerable<EventEase.Models.Booking>)  ?? Enumerable.Empty<EventEase.Models.Booking>();
+    var upcomingEvents = (ViewBag.UpcomingEvents  as IEnumerable<EventEase.Models.Event>)   ?? Enumerable.Empty<EventEase.Models.Event>();
+}
+
+<!-- Hero Banner -->
+<div class="dashboard-hero fade-in">
+    <p class="hero-eyebrow">
+        <i class="fa-solid fa-circle" style="font-size:8px;color:var(--green)"></i>
+        &nbsp;System Online &mdash; Booking Management Platform
+    </p>
+    <h1 class="hero-title">Welcome back,<br><span>Specialist.</span></h1>
+    <p class="hero-sub">Manage venues, events, and bookings from one elegant workspace. Everything you need is right here.</p>
+    <div class="hero-cta">
+        <a href="/Bookings/Create" class="btn btn-primary btn-lg"><i class="fa-solid fa-plus"></i> New Booking</a>
+        <a href="/Venues/Create"   class="btn btn-ghost btn-lg"><i class="fa-solid fa-building"></i> Add Venue</a>
+        <a href="/Events/Create"   class="btn btn-ghost btn-lg"><i class="fa-solid fa-calendar-plus"></i> Add Event</a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid-3 fade-in" style="margin-bottom:2.5rem">
+    <div class="stat-card gold">
+        <div class="stat-icon gold"><i class="fa-solid fa-building"></i></div>
+        <div class="stat-number">@venueCount</div>
+        <div class="stat-label">Active Venues</div>
+        <div class="stat-sub">
+            <a href="/Venues" style="color:var(--gold);text-decoration:none;font-size:12px">
+                Manage venues <i class="fa-solid fa-arrow-right" style="font-size:10px"></i>
+            </a>
+        </div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon green"><i class="fa-solid fa-calendar-star"></i></div>
+        <div class="stat-number">@eventCount</div>
+        <div class="stat-label">Scheduled Events</div>
+        <div class="stat-sub">
+            <a href="/Events" style="color:var(--green);text-decoration:none;font-size:12px">
+                View calendar <i class="fa-solid fa-arrow-right" style="font-size:10px"></i>
+            </a>
+        </div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-icon blue"><i class="fa-solid fa-ticket"></i></div>
+        <div class="stat-number">@bookingCount</div>
+        <div class="stat-label">Total Bookings</div>
+        <div class="stat-sub">
+            <a href="/Bookings" style="color:var(--blue);text-decoration:none;font-size:12px">
+                All bookings <i class="fa-solid fa-arrow-right" style="font-size:10px"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Two-column feed -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem" class="fade-in">
+
+    <!-- Recent Bookings -->
+    <div>
+        <div class="flex-between" style="margin-bottom:1rem">
+            <h2 style="font-family:var(--font-display);font-size:1.3rem">Recent Bookings</h2>
+            <a href="/Bookings" class="btn btn-ghost btn-sm">View all</a>
+        </div>
+        <div class="ee-table-wrap">
+            @if (!recentBookings.Any()) {
+                <div class="empty-state" style="padding:2.5rem 1rem">
+                    <i class="fa-solid fa-ticket"></i>
+                    <h3>No bookings yet</h3>
+                    <p>Create your first booking to get started.</p>
+                    <a href="/Bookings/Create" class="btn btn-primary btn-sm">Create Booking</a>
+                </div>
+            } else {
+                @foreach (var b in recentBookings) {
+                    <div class="dashboard-booking-row"
+                         onclick="window.location='/Bookings/Details/@b.BookingId'">
+                        <div style="display:flex;align-items:center;gap:0.75rem">
+                            <div class="customer-avatar">@b.CustomerName.Substring(0,1).ToUpper()</div>
+                            <div>
+                                <div style="font-weight:600;font-size:14px">@b.CustomerName</div>
+                                <div style="font-size:12px;color:var(--text-2)">
+                                    @(b.Event?.Name ?? "—") &middot; @(b.Venue?.Name ?? "—")
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.5rem">
+                            <span class="badge badge-gold mono">#@b.BookingId</span>
+                            <span style="font-size:12px;color:var(--text-3)">@b.BookingDate.ToString("dd MMM")</span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <div>
+        <div class="flex-between" style="margin-bottom:1rem">
+            <h2 style="font-family:var(--font-display);font-size:1.3rem">Upcoming Events</h2>
+            <a href="/Events" class="btn btn-ghost btn-sm">View all</a>
+        </div>
+        <div class="ee-table-wrap">
+            @if (!upcomingEvents.Any()) {
+                <div class="empty-state" style="padding:2.5rem 1rem">
+                    <i class="fa-solid fa-calendar-star"></i>
+                    <h3>No upcoming events</h3>
+                    <p>All events are in the past or none exist yet.</p>
+                    <a href="/Events/Create" class="btn btn-primary btn-sm">Create Event</a>
+                </div>
+            } else {
+                @foreach (var e in upcomingEvents) {
+                    <div class="event-row" style="grid-template-columns:56px 1fr auto;cursor:pointer"
+                         onclick="window.location='/Events/Details/@e.EventId'">
+                        <div class="event-date-block">
+                            <div class="event-date-day">@e.StartDate.Day</div>
+                            <div class="event-date-month">@e.StartDate.ToString("MMM")</div>
+                        </div>
+                        <div>
+                            <div class="event-name">@e.Name</div>
+                            <div class="event-venue">
+                                <i class="fa-solid fa-location-dot" style="color:var(--gold);font-size:11px;margin-right:0.3rem"></i>
+                                @(e.Venue?.Name ?? "—")
+                            </div>
+                        </div>
+                        <a href="/Events/Details/@e.EventId" class="btn btn-ghost btn-sm" onclick="event.stopPropagation()">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="fade-in" style="margin-top:2.5rem">
+    <h2 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:1rem">Quick Actions</h2>
+    <div class="grid-4">
+        <a href="/Venues/Create" class="quick-action-card">
+            <div class="stat-icon gold"><i class="fa-solid fa-building-circle-arrow-right"></i></div>
+            <div>
+                <div style="font-weight:600;font-size:14px">Add Venue</div>
+                <div style="font-size:12px;color:var(--text-2)">Register a new location</div>
+            </div>
+        </a>
+        <a href="/Events/Create" class="quick-action-card">
+            <div class="stat-icon green"><i class="fa-solid fa-calendar-plus"></i></div>
+            <div>
+                <div style="font-weight:600;font-size:14px">Create Event</div>
+                <div style="font-size:12px;color:var(--text-2)">Schedule a new event</div>
+            </div>
+        </a>
+        <a href="/Bookings/Create" class="quick-action-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-ticket"></i></div>
+            <div>
+                <div style="font-weight:600;font-size:14px">New Booking</div>
+                <div style="font-size:12px;color:var(--text-2)">Reserve for a customer</div>
+            </div>
+        </a>
+        <a href="/Bookings" class="quick-action-card">
+            <div class="stat-icon" style="background:var(--surface-3);color:var(--text-2)">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+            <div>
+                <div style="font-weight:600;font-size:14px">Search Bookings</div>
+                <div style="font-size:12px;color:var(--text-2)">Find any reservation</div>
+            </div>
+        </a>
+    </div>
+</div>

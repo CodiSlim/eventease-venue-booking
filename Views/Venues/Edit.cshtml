@@ -1,0 +1,83 @@
+@*
+    EventEase - Views/Venues/Edit.cshtml
+    CLDV6211 Cloud Development A - Part 1 (extended for Part 2)
+    Codi Le Grange Slimowitz
+
+    Part 2 — file upload added (replaces the old image when a new file
+    is chosen). The current image is shown so the user knows what's
+    already on file.
+*@
+@model EventEase.Models.Venue
+@{ ViewData["Title"] = "Edit Venue"; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Venues</p>
+        <h1 class="page-title">Edit Venue</h1>
+    </div>
+    <a href="/Venues" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="form-wrap fade-in">
+    <div class="form-card">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="VenueId" />
+
+            <p class="form-section-title">Venue Details</p>
+            <div class="form-group">
+                <label asp-for="Name" class="form-label">Venue Name *</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="field-validation-error"></span>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="Location" class="form-label">Location *</label>
+                    <input asp-for="Location" class="form-control" />
+                    <span asp-validation-for="Location" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Capacity" class="form-label">Capacity *</label>
+                    <input asp-for="Capacity" type="number" class="form-control" min="1" />
+                    <span asp-validation-for="Capacity" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            </div>
+
+            @* Show current image so the user knows what's there *@
+            @if (!string.IsNullOrEmpty(Model.ImageUrl)) {
+                <div class="form-group">
+                    <label class="form-label">Current Image</label>
+                    <img src="@Model.ImageUrl" alt="@Model.Name"
+                         style="max-width:300px;border-radius:var(--radius-sm);border:1px solid var(--border)" />
+                </div>
+            }
+
+            <div class="form-group">
+                <label asp-for="ImageFile" class="form-label">Replace Image (Upload)</label>
+                <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+                <p class="form-hint">Leave empty to keep the current image. JPEG / PNG / GIF / WEBP, max 5 MB.</p>
+                <span asp-validation-for="ImageFile" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ImageUrl" class="form-label">…or Image URL</label>
+                <input asp-for="ImageUrl" class="form-control" placeholder="https://..." />
+                <p class="form-hint">Used only if no file is uploaded above.</p>
+                <span asp-validation-for="ImageUrl" class="field-validation-error"></span>
+            </div>
+
+            <hr class="divider">
+            <div style="display:flex;gap:0.75rem;justify-content:flex-end">
+                <a href="/Venues" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

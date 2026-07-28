@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — EventEase</title>
+    <!-- Google Fonts: Playfair Display (headings) + DM Sans (body) + DM Mono (code/ids) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 — icons throughout the app -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <!-- Custom CSS — luxury dark editorial design -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Subtle noise texture overlay for depth -->
+    <div class="noise-overlay"></div>
+    <!-- Ambient gradient orbs for atmosphere -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- ── Navigation Bar -->
+    <nav class="ee-nav" id="navbar">
+        <div class="nav-inner">
+            <!-- Logo -->
+            <a href="/" class="nav-logo">
+                <div class="logo-mark">E</div>
+                <div class="logo-text">
+                    <span class="logo-main">EventEase</span>
+                    <span class="logo-sub">Venue Management</span>
+                </div>
+            </a>
+            <!-- Nav Links — active class set dynamically based on current controller -->
+            <ul class="nav-links">
+                <li><a href="/" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </a></li>
+                <li><a href="/Venues" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Venues" ? "active" : "")">
+                    <i class="fa-solid fa-building"></i> Venues
+                </a></li>
+                <li><a href="/Events" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Events" ? "active" : "")">
+                    <i class="fa-solid fa-calendar-star"></i> Events
+                </a></li>
+                <li><a href="/Bookings" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Bookings" ? "active" : "")">
+                    <i class="fa-solid fa-ticket"></i> Bookings
+                </a></li>
+                <li><a href="/EventTypes" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "EventTypes" ? "active" : "")">
+                    <i class="fa-solid fa-tags"></i> Types
+                </a></li>
+            </ul>
+            <!-- CTA + Avatar -->
+            <div class="nav-actions">
+                <a href="/Bookings/Create" class="btn-new">
+                    <i class="fa-solid fa-plus"></i> New Booking
+                </a>
+                <div class="nav-avatar" title="Booking Specialist">BS</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ── Toast Notifications
+         TempData["Toast"] format: "type|message" e.g. "success|Venue created!"
+         Types: success, error -->
+    @if (TempData["Toast"] != null)
+    {
+        var parts = TempData["Toast"]!.ToString()!.Split('|');
+        var kind  = parts[0];
+        var msg   = parts.Length > 1 ? parts[1] : parts[0];
+        <div class="ee-toast ee-toast-@kind" id="ee-toast" role="alert">
+            <div class="toast-icon">
+                @if (kind == "success") { <i class="fa-solid fa-circle-check"></i> }
+                else { <i class="fa-solid fa-circle-exclamation"></i> }
+            </div>
+            <span class="toast-msg">@msg</span>
+            <button class="toast-close" onclick="this.parentElement.remove()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    }
+
+    <!-- ── Page Content -->
+    <main class="ee-main">
+        @RenderBody()
+    </main>
+
+    <!-- ── Footer -->
+    <footer class="ee-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="logo-mark small">E</span>
+                <span>EventEase &copy; @DateTime.Now.Year</span>
+            </div>
+            <div class="footer-links">
+                <a href="/">Dashboard</a>
+                <a href="/Venues">Venues</a>
+                <a href="/Events">Events</a>
+                <a href="/Bookings">Bookings</a>
+            </div>
+            <!-- Subtle Star Wars easter egg hint — hover to see tooltip -->
+            <div class="footer-note" title="Psst... try typing EVENTEASE">
+                CLDV6211 &mdash; Part 2 &nbsp;<span style="color:var(--text-3);font-size:10px">&#10022;</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ── Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Main site JS — animations, toasts, image preview etc. -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <!-- Star Wars Easter Egg — type EVENTEASE or use Konami code -->
+    <script src="~/js/starwars.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

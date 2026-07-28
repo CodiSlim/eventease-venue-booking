@@ -1,0 +1,80 @@
+@model EventEase.Models.Booking
+@{ ViewData["Title"] = "Booking #" + Model.BookingId; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Bookings</p>
+        <h1 class="page-title">Booking <span class="mono" style="color:var(--gold)">#@Model.BookingId</span></h1>
+    </div>
+    <div class="page-actions">
+        <a href="/Bookings" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        <a asp-action="Edit"   asp-route-id="@Model.BookingId" class="btn btn-ghost"><i class="fa-solid fa-pen"></i> Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.BookingId" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Delete</a>
+    </div>
+</div>
+
+<div class="detail-grid fade-in">
+    <div style="display:flex;flex-direction:column;gap:1.5rem">
+        <!-- Customer card -->
+        <div class="form-card">
+            <p class="form-section-title">Customer</p>
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+                <div style="width:52px;height:52px;border-radius:50%;background:var(--gold-glow);border:2px solid var(--gold-dim);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:1.3rem;color:var(--gold)">
+                    @Model.CustomerName.Substring(0, 1).ToUpper()
+                </div>
+                <div>
+                    <div style="font-weight:600;font-size:1.1rem">@Model.CustomerName</div>
+                    <div style="color:var(--text-2);font-size:13px">@Model.CustomerEmail</div>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.CustomerPhone)) {
+                <div style="color:var(--text-2);font-size:13px;margin-bottom:0.5rem">
+                    <i class="fa-solid fa-phone" style="color:var(--gold);margin-right:0.4rem"></i>@Model.CustomerPhone
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.Notes)) {
+                <div style="background:var(--surface-2);border-radius:var(--radius-sm);padding:0.75rem 1rem;font-size:13px;color:var(--text-2)">
+                    <i class="fa-solid fa-note-sticky" style="color:var(--gold);margin-right:0.4rem"></i>@Model.Notes
+                </div>
+            }
+        </div>
+        <!-- Event card -->
+        <div class="form-card">
+            <p class="form-section-title">Event</p>
+            <div style="font-weight:600;font-size:1.05rem;margin-bottom:0.25rem">@(Model.Event?.Name ?? "—")</div>
+            @if (Model.Event != null) {
+                <div style="font-size:13px;color:var(--text-2)">
+                    <i class="fa-regular fa-calendar" style="margin-right:0.3rem"></i>
+                    @Model.Event.StartDate.ToString("dd MMM yyyy, HH:mm") – @Model.Event.EndDate.ToString("HH:mm")
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Summary sidebar -->
+    <div>
+        <div class="detail-meta-card">
+            <p class="form-section-title" style="margin-bottom:0.75rem">Booking Summary</p>
+            <div class="meta-row">
+                <span class="meta-key">Booking ID</span>
+                <span class="meta-val mono" style="color:var(--gold)">#@Model.BookingId</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-key"><i class="fa-solid fa-building" style="color:var(--gold);margin-right:0.4rem"></i>Venue</span>
+                <span class="meta-val">@(Model.Venue?.Name ?? "—")</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-key"><i class="fa-solid fa-location-dot" style="color:var(--gold);margin-right:0.4rem"></i>Location</span>
+                <span class="meta-val">@(Model.Venue?.Location ?? "—")</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-key"><i class="fa-solid fa-calendar" style="color:var(--gold);margin-right:0.4rem"></i>Booked On</span>
+                <span class="meta-val">@Model.BookingDate.ToString("dd MMM yyyy")</span>
+            </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.5rem">
+            <a asp-action="Edit"   asp-route-id="@Model.BookingId" class="btn btn-primary" style="justify-content:center"><i class="fa-solid fa-pen"></i> Edit Booking</a>
+            <a asp-action="Delete" asp-route-id="@Model.BookingId" class="btn btn-danger"  style="justify-content:center"><i class="fa-solid fa-trash"></i> Cancel Booking</a>
+        </div>
+    </div>
+</div>

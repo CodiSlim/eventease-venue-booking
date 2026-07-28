@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <!--
+          Target Framework:
+          Targets net8.0 to match the Azure App Service Linux runtime (.NET 8 LTS),
+          which is the highest .NET version currently available on App Service.
+        -->
+        <TargetFramework>net8.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>EventEase</RootNamespace>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- EF Core — SQL Server driver for database access -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+        <!-- EF Core Tools — required for dotnet ef migrations commands -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0" />
+        <!-- EF Core Design — required for scaffolding and design-time tools -->
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0" />
+        <!-- Razor Runtime Compilation — hot-reload views without restarting the app -->
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="8.0.0" />
+        <!-- Part 2 — Azure Blob Storage SDK. Talks to Azurite locally
+             (UseDevelopmentStorage=true) and to real Azure Storage in Part 3
+             simply by swapping the connection string. -->
+        <PackageReference Include="Azure.Storage.Blobs" Version="12.27.0" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,43 @@
+@model EventEase.Models.EventType
+@{ ViewData["Title"] = Model.Name; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Event Type</p>
+        <h1 class="page-title">@Model.Name</h1>
+        @if (!string.IsNullOrEmpty(Model.Description)) {
+            <p class="page-subtitle">@Model.Description</p>
+        }
+    </div>
+    <div class="page-actions">
+        <a asp-action="Edit"   asp-route-id="@Model.EventTypeId" class="btn btn-ghost"><i class="fa-solid fa-pen"></i> Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.EventTypeId" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Delete</a>
+        <a href="/EventTypes" class="btn btn-ghost">Back</a>
+    </div>
+</div>
+
+<h3 style="margin-top:1.5rem">Events of this type</h3>
+
+@if (!Model.Events.Any()) {
+    <div class="empty-state">
+        <i class="fa-solid fa-calendar-xmark"></i>
+        <p>No events have been tagged as @Model.Name yet.</p>
+    </div>
+} else {
+    <div class="ee-table-wrap fade-in">
+        <table class="ee-table">
+            <thead>
+            <tr><th>Event</th><th>Venue</th><th>Starts</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var e in Model.Events.OrderBy(x => x.StartDate)) {
+                <tr>
+                    <td style="font-weight:500">@e.Name</td>
+                    <td style="color:var(--text-2)">@(e.Venue?.Name ?? "—")</td>
+                    <td style="color:var(--text-2)">@e.StartDate.ToString("dd MMM yyyy HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

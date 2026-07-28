@@ -1,0 +1,63 @@
+@model IEnumerable<EventEase.Models.Event>
+@{ ViewData["Title"] = "Events"; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Schedule</p>
+        <h1 class="page-title">Events</h1>
+        <p class="page-subtitle">@Model.Count() event@(Model.Count() == 1 ? "" : "s") on the calendar</p>
+    </div>
+    <div class="page-actions">
+        <form method="get" style="display:flex;gap:0.5rem">
+            <div class="search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" name="search" value="@ViewBag.Search" placeholder="Search events..." class="search-input" />
+            </div>
+            <button type="submit" class="btn btn-ghost">Search</button>
+            @if (!string.IsNullOrEmpty(ViewBag.Search as string)) {
+                <a href="/Events" class="btn btn-ghost">Clear</a>
+            }
+        </form>
+        <a href="/Events/Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Event</a>
+    </div>
+</div>
+
+@if (!Model.Any()) {
+    <div class="empty-state">
+        <i class="fa-solid fa-calendar-star"></i>
+        <h3>No events found</h3>
+        <p>@(string.IsNullOrEmpty(ViewBag.Search as string) ? "Create your first event." : "Try a different search.")</p>
+        <a href="/Events/Create" class="btn btn-primary">Create First Event</a>
+    </div>
+} else {
+    <div class="ee-table-wrap fade-in">
+        @foreach (var ev in Model) {
+            var isPast = ev.EndDate < DateTime.Now;
+            var isNow  = ev.StartDate <= DateTime.Now && ev.EndDate >= DateTime.Now;
+            <div class="event-row" onclick="window.location='/Events/Details/@ev.EventId'" style="cursor:pointer">
+                <div class="event-date-block">
+                    <div class="event-date-day">@ev.StartDate.Day</div>
+                    <div class="event-date-month">@ev.StartDate.ToString("MMM")</div>
+                </div>
+                <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.25rem">
+                        <span class="event-name">@ev.Name</span>
+                        @if (isNow)      { <span class="badge badge-green"><i class="fa-solid fa-circle" style="font-size:7px"></i> Live Now</span> }
+                        else if (isPast) { <span class="badge badge-gray">Completed</span> }
+                        else             { <span class="badge badge-blue">Upcoming</span> }
+                    </div>
+                    <div class="event-venue">
+                        <i class="fa-solid fa-location-dot" style="color:var(--gold);font-size:11px;margin-right:0.3rem"></i>@(ev.Venue?.Name ?? "—")
+                        <span style="color:var(--text-3);margin:0 0.4rem">&middot;</span>
+                        <i class="fa-regular fa-clock" style="font-size:11px;margin-right:0.3rem"></i>@ev.StartDate.ToString("HH:mm") – @ev.EndDate.ToString("HH:mm")
+                    </div>
+                </div>
+                <div class="event-actions" onclick="event.stopPropagation()">
+                    <a asp-action="Details" asp-route-id="@ev.EventId" class="btn btn-ghost btn-sm"><i class="fa-solid fa-eye"></i></a>
+                    <a asp-action="Edit"    asp-route-id="@ev.EventId" class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen"></i></a>
+                    <a asp-action="Delete"  asp-route-id="@ev.EventId" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></a>
+                </div>
+            </div>
+        }
+    </div>
+}

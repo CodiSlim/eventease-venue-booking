@@ -1,0 +1,79 @@
+@model EventEase.Models.Venue
+@{ ViewData["Title"] = Model.Name; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Venues</p>
+        <h1 class="page-title">@Model.Name</h1>
+    </div>
+    <div class="page-actions">
+        <a href="/Venues" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+        <a asp-action="Edit"   asp-route-id="@Model.VenueId" class="btn btn-ghost"><i class="fa-solid fa-pen"></i> Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.VenueId" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Delete</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ImageUrl)) {
+    <div class="detail-hero fade-in">
+        <img src="@Model.ImageUrl" alt="@Model.Name" />
+        <div class="detail-hero-text"><h1>@Model.Name</h1></div>
+    </div>
+}
+
+<div class="detail-grid fade-in">
+    <div>
+        <div class="form-card" style="margin-bottom:1.5rem">
+            <p class="form-section-title">About this Venue</p>
+            @if (!string.IsNullOrEmpty(Model.Description)) {
+                <p style="color:var(--text-2);line-height:1.7">@Model.Description</p>
+            } else {
+                <p style="color:var(--text-3);font-style:italic">No description provided.</p>
+            }
+        </div>
+        @if (Model.Bookings.Any()) {
+            <div class="form-card">
+                <p class="form-section-title">Bookings at this Venue</p>
+                <div class="ee-table-wrap" style="border:none">
+                    <table class="ee-table">
+                        <thead><tr><th>ID</th><th>Customer</th><th>Event</th><th>Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var b in Model.Bookings) {
+                                <tr onclick="window.location='/Bookings/Details/@b.BookingId'">
+                                    <td><span class="badge badge-gold mono">#@b.BookingId</span></td>
+                                    <td>@b.CustomerName</td>
+                                    <td>@(b.Event?.Name ?? "—")</td>
+                                    <td>@b.BookingDate.ToString("dd MMM yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+    <div>
+        <div class="detail-meta-card">
+            <p class="form-section-title" style="margin-bottom:0.75rem">Venue Info</p>
+            <div class="meta-row">
+                <span class="meta-key"><i class="fa-solid fa-location-dot" style="color:var(--gold);margin-right:0.4rem"></i>Location</span>
+                <span class="meta-val">@Model.Location</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-key"><i class="fa-solid fa-users" style="color:var(--gold);margin-right:0.4rem"></i>Capacity</span>
+                <span class="meta-val">@Model.Capacity.ToString("N0") guests</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-key"><i class="fa-solid fa-calendar-star" style="color:var(--gold);margin-right:0.4rem"></i>Events</span>
+                <span class="meta-val">@Model.Events.Count</span>
+            </div>
+            <div class="meta-row">
+                <span class="meta-key"><i class="fa-solid fa-ticket" style="color:var(--gold);margin-right:0.4rem"></i>Bookings</span>
+                <span class="meta-val">@Model.Bookings.Count</span>
+            </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;flex-direction:column;gap:0.5rem">
+            <a href="/Bookings/Create" class="btn btn-primary" style="justify-content:center"><i class="fa-solid fa-plus"></i> Book this Venue</a>
+            <a asp-action="Edit" asp-route-id="@Model.VenueId" class="btn btn-ghost" style="justify-content:center"><i class="fa-solid fa-pen"></i> Edit Details</a>
+        </div>
+    </div>
+</div>

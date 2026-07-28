@@ -1,0 +1,20 @@
+@model EventEase.Models.Booking
+@{ ViewData["Title"] = "Cancel Booking"; }
+
+<div class="card delete-card fade-in">
+    <div class="delete-icon"><i class="fa-solid fa-ticket"></i></div>
+    <h2>Cancel Booking?</h2>
+    <p>Permanently delete booking <strong style="color:var(--gold)">#@Model.BookingId</strong> for <strong style="color:var(--text)">@Model.CustomerName</strong>. This cannot be undone.</p>
+    <div style="background:var(--surface-2);border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:1.5rem;font-size:13px;color:var(--text-2);text-align:left">
+        <div><i class="fa-solid fa-calendar-star" style="color:var(--gold);margin-right:0.4rem"></i>@(Model.Event?.Name ?? "—")</div>
+        <div style="margin-top:0.3rem"><i class="fa-solid fa-building" style="color:var(--gold);margin-right:0.4rem"></i>@(Model.Venue?.Name ?? "—")</div>
+    </div>
+    <div class="delete-actions">
+        <a href="/Bookings" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Keep Booking</a>
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="BookingId" />
+            <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Yes, Cancel It</button>
+        </form>
+    </div>
+</div>

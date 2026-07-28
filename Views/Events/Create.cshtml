@@ -1,0 +1,75 @@
+@*
+    EventEase - Views/Events/Create.cshtml
+    CLDV6211 Cloud Development A - Part 1 (extended for Part 2)
+    Codi Le Grange Slimowitz
+*@
+@model EventEase.Models.Event
+@{ ViewData["Title"] = "Add Event"; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Events</p>
+        <h1 class="page-title">Add Event</h1>
+    </div>
+    <a href="/Events" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="form-wrap fade-in">
+    <div class="form-card">
+        <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <p class="form-section-title">Event Details</p>
+            <div class="form-group">
+                <label asp-for="Name" class="form-label">Event Name *</label>
+                <input asp-for="Name" class="form-control" placeholder="e.g. Cape Town Tech Summit 2025" />
+                <span asp-validation-for="Name" class="field-validation-error"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="VenueId" class="form-label">Venue *</label>
+                <select asp-for="VenueId" asp-items="ViewBag.Venues" class="form-control">
+                    <option value="">— Select a Venue —</option>
+                </select>
+                <span asp-validation-for="VenueId" class="field-validation-error"></span>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="StartDate" class="form-label">Start Date & Time *</label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-control" />
+                    <span asp-validation-for="StartDate" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EndDate" class="form-label">End Date & Time *</label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-control" />
+                    <span asp-validation-for="EndDate" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="3" placeholder="Describe this event..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ImageFile" class="form-label">Upload Image</label>
+                <input asp-for="ImageFile" type="file" accept="image/*" class="form-control" />
+                <p class="form-hint">JPEG / PNG / GIF / WEBP, max 5 MB. Stored in Azurite during development.</p>
+                <span asp-validation-for="ImageFile" class="field-validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ImageUrl" class="form-label">…or Image URL</label>
+                <input asp-for="ImageUrl" class="form-control" placeholder="https://..." />
+                <p class="form-hint">Optional fallback if no file is uploaded.</p>
+                <span asp-validation-for="ImageUrl" class="field-validation-error"></span>
+            </div>
+
+            <hr class="divider">
+            <div style="display:flex;gap:0.75rem;justify-content:flex-end">
+                <a href="/Events" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create Event</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

@@ -1,0 +1,54 @@
+@*
+    EventEase - Views/EventTypes/Index.cshtml
+    CLDV6211 Cloud Development A - Part 3
+*@
+@model IEnumerable<EventEase.Models.EventType>
+@{ ViewData["Title"] = "Event Types"; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Lookup</p>
+        <h1 class="page-title">Event Types</h1>
+        <p class="page-subtitle">@Model.Count() categor@(Model.Count() == 1 ? "y" : "ies") available for events</p>
+    </div>
+    <div class="page-actions">
+        <a href="/EventTypes/Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Type</a>
+    </div>
+</div>
+
+@if (!Model.Any()) {
+    <div class="empty-state">
+        <i class="fa-solid fa-tag"></i>
+        <h3>No event types yet</h3>
+        <a href="/EventTypes/Create" class="btn btn-primary">Create First Type</a>
+    </div>
+} else {
+    <div class="ee-table-wrap fade-in">
+        <table class="ee-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Events Tagged</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model) {
+                    <tr>
+                        <td><span class="badge badge-blue">@t.Name</span></td>
+                        <td style="color:var(--text-2)">@(t.Description ?? "—")</td>
+                        <td style="color:var(--text-2)">@t.Events.Count</td>
+                        <td>
+                            <div style="display:flex;gap:0.4rem">
+                                <a asp-action="Details" asp-route-id="@t.EventTypeId" class="btn btn-ghost btn-sm"><i class="fa-solid fa-eye"></i></a>
+                                <a asp-action="Edit"    asp-route-id="@t.EventTypeId" class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen"></i></a>
+                                <a asp-action="Delete"  asp-route-id="@t.EventTypeId" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

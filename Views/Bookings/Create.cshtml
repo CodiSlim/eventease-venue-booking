@@ -1,0 +1,84 @@
+@*
+    EventEase - Views/Bookings/Create.cshtml
+    CLDV6211 Cloud Development A - Part 1 (extended for Part 2)
+    Codi Le Grange Slimowitz
+
+    Part 2 — the validation-summary box now shows the double-booking
+    error message raised by ValidateNoDoubleBookingAsync in the controller.
+    The message names the clashing event and booking ID so the booking
+    specialist knows exactly what's blocking the new booking.
+*@
+@model EventEase.Models.Booking
+@{ ViewData["Title"] = "New Booking"; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Bookings</p>
+        <h1 class="page-title">New Booking</h1>
+    </div>
+    <a href="/Bookings" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="form-wrap fade-in">
+    <div class="form-card">
+        @* asp-validation-summary="All" so model-level errors (like the
+           double-booking message added with key=string.Empty) display here. *@
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <p class="form-section-title">Reservation Details</p>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="VenueId" class="form-label">Venue *</label>
+                    <select asp-for="VenueId" asp-items="ViewBag.Venues" class="form-control">
+                        <option value="">— Select a Venue —</option>
+                    </select>
+                    <span asp-validation-for="VenueId" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="EventId" class="form-label">Event *</label>
+                    <select asp-for="EventId" asp-items="ViewBag.Events" class="form-control">
+                        <option value="">— Select an Event —</option>
+                    </select>
+                    <span asp-validation-for="EventId" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="BookingDate" class="form-label">Booking Date *</label>
+                <input asp-for="BookingDate" type="datetime-local" class="form-control" />
+                <span asp-validation-for="BookingDate" class="field-validation-error"></span>
+                <p class="form-hint">If this venue is already booked for an overlapping event, the booking will be blocked.</p>
+            </div>
+            <hr class="divider">
+            <p class="form-section-title">Customer Details</p>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label asp-for="CustomerName" class="form-label">Full Name *</label>
+                    <input asp-for="CustomerName" class="form-control" placeholder="e.g. Thabo Nkosi" />
+                    <span asp-validation-for="CustomerName" class="field-validation-error"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="CustomerEmail" class="form-label">Email Address *</label>
+                    <input asp-for="CustomerEmail" type="email" class="form-control" placeholder="e.g. thabo@email.com" />
+                    <span asp-validation-for="CustomerEmail" class="field-validation-error"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label asp-for="CustomerPhone" class="form-label">Phone Number</label>
+                <input asp-for="CustomerPhone" type="tel" class="form-control" placeholder="+27 82 555 0100" />
+            </div>
+            <div class="form-group">
+                <label asp-for="Notes" class="form-label">Notes</label>
+                <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Any special requirements or notes..."></textarea>
+            </div>
+            <hr class="divider">
+            <div style="display:flex;gap:0.75rem;justify-content:flex-end">
+                <a href="/Bookings" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-ticket"></i> Confirm Booking</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

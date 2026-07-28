@@ -1,0 +1,39 @@
+@*
+    EventEase - Views/Events/Delete.cshtml
+    CLDV6211 Cloud Development A - Part 1 (extended for Part 2)
+    Codi Le Grange Slimowitz
+
+    Part 2 — when active bookings exist, deletion is blocked.
+*@
+@model EventEase.Models.Event
+@{
+    ViewData["Title"] = "Delete Event";
+    var hasBookings = Model.Bookings.Any();
+}
+
+<div class="card delete-card fade-in">
+    <div class="delete-icon"><i class="fa-solid fa-calendar-star"></i></div>
+    <h2>Delete Event?</h2>
+    <p>You are about to permanently delete <strong style="color:var(--text)">@Model.Name</strong> at <strong style="color:var(--text)">@(Model.Venue?.Name ?? "Unknown Venue")</strong>. This cannot be undone.</p>
+
+    @if (hasBookings) {
+        <div style="background:var(--red-bg);border:1px solid rgba(248,113,113,0.3);border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:1.5rem;font-size:13px;color:var(--red);text-align:left">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <strong>Deletion blocked.</strong> This event has <strong>@Model.Bookings.Count active booking(s)</strong>.
+            Cancel those bookings first before deleting the event.
+        </div>
+        <div class="delete-actions">
+            <a href="/Events" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back</a>
+            <a href="/Bookings" class="btn btn-primary"><i class="fa-solid fa-ticket"></i> View Bookings</a>
+        </div>
+    } else {
+        <div class="delete-actions">
+            <a href="/Events" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+            <form asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="EventId" />
+                <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i> Yes, Delete</button>
+            </form>
+        </div>
+    }
+</div>

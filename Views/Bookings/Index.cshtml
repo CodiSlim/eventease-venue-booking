@@ -1,0 +1,169 @@
+@*
+    EventEase - Views/Bookings/Index.cshtml
+    CLDV6211 Cloud Development A - Part 2 (extended for Part 3)
+    Codi Le Grange Slimowitz
+
+    Part 3 — this view now exposes FOUR filters that AND together:
+        - Free-text search (Booking ID / Event name / customer / venue)
+        - Event Type dropdown (from the new lookup table)
+        - Date range (From / To)
+        - "Only available venues" checkbox
+    All submit via GET so the URL stays bookmarkable and filters survive refresh.
+*@
+@model IEnumerable<EventEase.ViewModels.BookingsViewModel>
+@{ ViewData["Title"] = "Bookings"; }
+
+<div class="page-header fade-in">
+    <div class="page-header-text">
+        <p class="page-eyebrow">Reservations</p>
+        <h1 class="page-title">Bookings</h1>
+        <p class="page-subtitle">@Model.Count() booking@(Model.Count() == 1 ? "" : "s") matching your filters</p>
+    </div>
+    <div class="page-actions">
+        <a href="/Bookings/Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> New Booking</a>
+    </div>
+</div>
+
+@* ── Part 3 filter panel ─────────────────────────────────────────────── *@
+<form method="get" class="fade-in"
+      style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;
+             padding:1.1rem;margin-bottom:1.25rem;border:1px solid rgba(255,255,255,0.08);
+             border-radius:10px;background:rgba(255,255,255,0.03)">
+
+    @* Free-text search *@
+    <div style="flex:1;min-width:200px">
+        <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;
+                      opacity:0.6;margin-bottom:0.3rem">Search</label>
+        <input type="text" name="search" value="@ViewBag.Search"
+               placeholder="Booking ID, event, customer, venue…"
+               class="form-control"
+               style="width:100%" />
+    </div>
+
+    @* Event Type dropdown *@
+    <div style="min-width:160px">
+        <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;
+                      opacity:0.6;margin-bottom:0.3rem">Event Type</label>
+        <select name="eventTypeId" class="form-control" style="width:100%">
+            <option value="">All types</option>
+            @foreach (var t in (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.EventTypes)
+            {
+                if (ViewBag.EventTypeId != null && (int)ViewBag.EventTypeId == int.Parse(t.Value))
+                {
+                    <option value="@t.Value" selected>@t.Text</option>
+                }
+                else
+                {
+                    <option value="@t.Value">@t.Text</option>
+                }
+            }
+        </select>
+    </div>
+
+    @* From-date *@
+    <div>
+        <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;
+                      opacity:0.6;margin-bottom:0.3rem">From</label>
+        <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control" />
+    </div>
+
+    @* To-date *@
+    <div>
+        <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.6px;
+                      opacity:0.6;margin-bottom:0.3rem">To</label>
+        <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control" />
+    </div>
+
+    @* Availability checkbox — the hidden=false trick makes an unticked box submit "false" *@
+    <div style="display:flex;align-items:center;gap:0.45rem;padding-bottom:0.55rem">
+        <input type="hidden" name="onlyAvailable" value="false" />
+        <input type="checkbox" name="onlyAvailable" value="true" id="onlyAvailable"
+               @(ViewBag.OnlyAvailable != null && (bool)ViewBag.OnlyAvailable ? "checked" : "")
+               style="width:16px;height:16px" />
+        <label for="onlyAvailable" style="font-size:13px;opacity:0.85;cursor:pointer">
+            Only available venues in range
+        </label>
+    </div>
+
+    @* Buttons *@
+    <div style="display:flex;gap:0.5rem;padding-bottom:0.35rem">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-filter"></i> Apply</button>
+        <a href="/Bookings" class="btn btn-ghost"><i class="fa-solid fa-xmark"></i> Clear</a>
+    </div>
+</form>
+
+@if (!Model.Any()) {
+    <div class="empty-state">
+        <i class="fa-solid fa-ticket"></i>
+        <h3>No bookings match these filters</h3>
+        <p>Try clearing some filters, or create a new booking.</p>
+        <a href="/Bookings/Create" class="btn btn-primary">Create First Booking</a>
+    </div>
+} else {
+    <div class="ee-table-wrap fade-in">
+        <table class="ee-table">
+            <thead>
+                <tr>
+                    <th>Booking</th>
+                    <th>Event</th>
+                    <th>Type</th>
+                    <th>Venue</th>
+                    <th>Capacity</th>
+                    <th>Customer</th>
+                    <th>Booked On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model) {
+                    <tr onclick="window.location='/Bookings/Details/@b.BookingId'" style="cursor:pointer">
+                        <td><span class="badge badge-gold">#@b.BookingId</span></td>
+
+                        <td>
+                            <div style="display:flex;align-items:center;gap:0.6rem">
+                                @if (!string.IsNullOrEmpty(b.EventImageUrl)) {
+                                    <img src="@b.EventImageUrl" alt=""
+                                         style="width:36px;height:36px;border-radius:6px;object-fit:cover;flex-shrink:0" />
+                                }
+                                <div>
+                                    <div style="font-weight:500">@b.EventName</div>
+                                    <div style="opacity:0.55;font-size:11.5px">
+                                        @b.EventStart.ToString("dd MMM yyyy") · @b.EventStart.ToString("HH:mm")–@b.EventEnd.ToString("HH:mm")
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td><span class="badge badge-blue">@b.EventTypeName</span></td>
+
+                        <td>
+                            <div style="font-weight:500">@b.VenueName</div>
+                            <div style="opacity:0.55;font-size:11.5px">
+                                <i class="fa-solid fa-location-dot" style="font-size:10px;margin-right:0.2rem"></i>@b.VenueLocation
+                            </div>
+                        </td>
+
+                        <td style="opacity:0.85;font-size:13px">
+                            <i class="fa-solid fa-users" style="font-size:11px;margin-right:0.3rem"></i>@b.VenueCapacity.ToString("N0")
+                        </td>
+
+                        <td>
+                            <div style="font-weight:500">@b.CustomerName</div>
+                            <div style="opacity:0.55;font-size:11.5px">@b.CustomerEmail</div>
+                        </td>
+
+                        <td style="opacity:0.85;font-size:13px">@b.BookingDate.ToString("dd MMM yyyy")</td>
+
+                        <td onclick="event.stopPropagation()">
+                            <div style="display:flex;gap:0.4rem">
+                                <a asp-action="Details" asp-route-id="@b.BookingId" class="btn btn-ghost btn-sm"><i class="fa-solid fa-eye"></i></a>
+                                <a asp-action="Edit"    asp-route-id="@b.BookingId" class="btn btn-ghost btn-sm"><i class="fa-solid fa-pen"></i></a>
+                                <a asp-action="Delete"  asp-route-id="@b.BookingId" class="btn btn-danger btn-sm"><i class="fa-solid fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
